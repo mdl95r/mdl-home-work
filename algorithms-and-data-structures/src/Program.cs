@@ -13,6 +13,8 @@ GraphAlgorithms.DFS(graph, "A");
 
 List<int> numbers = new([0, -3, -4, 7, 2]);
 List<int> resultsNumbers  = ListPractice.GroupEvenThenOdd(numbers);
+Console.WriteLine($"Исходный: {string.Join(", ", numbers)}");
+Console.WriteLine($"Результат: {string.Join(", ", resultsNumbers)}");
 Console.WriteLine($"Исходный: Count={numbers.Count}, Capacity={numbers.Capacity}");
 Console.WriteLine($"Результат: Count={resultsNumbers.Count}, Capacity={resultsNumbers.Capacity}");
 
