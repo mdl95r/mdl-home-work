@@ -12,9 +12,9 @@ public static class GraphAlgorithms
     {
       string current = queue.Dequeue();
       Console.WriteLine(current);
-      bool hasNeighbors = graph.TryGetValue(current, out List<string> neighbors);
+      bool hasNeighbors = graph.TryGetValue(current, out List<string>? neighbors);
 
-      if (hasNeighbors)
+      if (hasNeighbors && neighbors is not null)
       {
         foreach (var neighbor in neighbors)
         {
@@ -43,9 +43,9 @@ public static class GraphAlgorithms
       }
       visited.Add(current);
       Console.WriteLine(current);
-      bool hasNeighbors = graph.TryGetValue(current, out List<string> neighbors);
+      bool hasNeighbors = graph.TryGetValue(current, out List<string>? neighbors);
 
-      if (hasNeighbors)
+      if (hasNeighbors && neighbors is not null)
       {
         for (int i = neighbors.Count - 1; i >= 0; i--)
         {
