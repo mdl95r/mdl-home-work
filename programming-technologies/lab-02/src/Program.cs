@@ -250,11 +250,24 @@ internal static class Program
 
     button.Click += (sender, e) =>
     {
+      var errorText = ValidateForm();
+
+      if (errorText != null)
+      {
+        MessageBox.Show(
+          errorText,
+          "Ошибка валидации",
+          MessageBoxButtons.OK,
+          MessageBoxIcon.Warning
+        );
+        return;
+      }
+
       Respondent respondent = new Respondent
       {
-        LastName = lastNameInput.Text,
-        FirstName = firstNameInput.Text,
-        Patronymic = patronymicInput.Text,
+        LastName = lastNameInput.Text.Trim(),
+        FirstName = firstNameInput.Text.Trim(),
+        Patronymic = patronymicInput.Text.Trim(),
         Age = (int)ageInput.Value,
         Gender = (Gender)genderList.SelectedItem!,
         Education = (Education)educationList.SelectedItem!
@@ -312,6 +325,26 @@ internal static class Program
           UpdateTable(resultsTable, manager.GetNegativeResults());
           break;
       }
+    }
+
+    string? ValidateForm()
+    {
+      if (string.IsNullOrWhiteSpace(lastNameInput.Text))
+      {
+        return "Введите фамилию";
+      }
+
+      if (string.IsNullOrWhiteSpace(firstNameInput.Text))
+      {
+        return "Введите имя";
+      }
+
+      if (string.IsNullOrWhiteSpace(patronymicInput.Text))
+      {
+        return "Введите отчество";
+      }
+
+      return null;
     }
   }
 }
