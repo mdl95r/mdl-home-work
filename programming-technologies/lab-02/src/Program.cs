@@ -4,12 +4,35 @@ using Lab2_Bogomolov_Var9.Models;
 
 internal static class Program
 {
+  private static void UpdateTable(
+      DataGridView table,
+      List<SurveyResult> results
+  )
+  {
+    table.Rows.Clear();
+    foreach (var result in results)
+    {
+      var respondent = result.Respondent;
+      string answer = result.Answer ? "Да" : "Нет";
+
+      table.Rows.Add(
+        respondent.LastName,
+        respondent.FirstName,
+        respondent.Patronymic,
+        respondent.Gender,
+        respondent.Age,
+        respondent.Education,
+        answer
+      );
+    }
+  }
+
   [STAThread]
   static void Main()
   {
     ApplicationConfiguration.Initialize();
     var manager = new SurveyManager(MockData.Results);
-    var allResults = manager.GetAllResults();
+    ResultFilter currentFilter = ResultFilter.All;
 
     var form = new Form
     {
@@ -206,6 +229,49 @@ internal static class Program
       AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
     };
 
+    filterItemAll.Click += (sender, e) =>
+    {
+      currentFilter = ResultFilter.All;
+      RefreshTable();
+    };
+
+    filterItemNo.Click += (sender, e) =>
+    {
+      currentFilter = ResultFilter.Negative;
+      RefreshTable();
+    };
+
+    filterItemYes.Click += (sender, e) =>
+    {
+
+      currentFilter = ResultFilter.Positive;
+      RefreshTable();
+    };
+
+    button.Click += (sender, e) =>
+    {
+      Respondent respondent = new Respondent
+      {
+        LastName = lastNameInput.Text,
+        FirstName = firstNameInput.Text,
+        Patronymic = patronymicInput.Text,
+        Age = (int)ageInput.Value,
+        Gender = (Gender)genderList.SelectedItem!,
+        Education = (Education)educationList.SelectedItem!
+      };
+
+
+      SurveyResult result = new SurveyResult
+      {
+        Answer = yesRadio.Checked,
+        Question = questionLabel.Text,
+        Respondent = respondent,
+      };
+
+      manager.AddResult(result);
+      RefreshTable();
+    };
+
     resultsTable.Columns.Add("LastName", "Фамилия");
     resultsTable.Columns.Add("FirstName", "Имя");
     resultsTable.Columns.Add("Patronymic", "Отчество");
@@ -214,21 +280,7 @@ internal static class Program
     resultsTable.Columns.Add("Education", "Образование");
     resultsTable.Columns.Add("Answer", "Ответ");
 
-    foreach (var result in allResults)
-    {
-      var respondent = result.Respondent;
-      string answer = result.Answer ? "Да" : "Нет";
-
-      resultsTable.Rows.Add(
-        respondent.LastName,
-        respondent.FirstName,
-        respondent.Patronymic,
-        respondent.Gender,
-        respondent.Age,
-        respondent.Education,
-        answer
-      );
-    }
+    RefreshTable();
 
     answerPanel.Controls.Add(yesRadio);
     answerPanel.Controls.Add(noRadio);
@@ -243,5 +295,23 @@ internal static class Program
     form.Controls.Add(panel);
 
     Application.Run(form);
+
+    void RefreshTable()
+    {
+      switch (currentFilter)
+      {
+        case ResultFilter.All:
+          UpdateTable(resultsTable, manager.GetAllResults());
+          break;
+
+        case ResultFilter.Positive:
+          UpdateTable(resultsTable, manager.GetPositiveResults());
+          break;
+
+        case ResultFilter.Negative:
+          UpdateTable(resultsTable, manager.GetNegativeResults());
+          break;
+      }
+    }
   }
 }
